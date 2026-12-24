@@ -1,7 +1,7 @@
 [plugin]
 id = "library-cinema"
 name = "Library Cinema"
-version = "0.1.0"
+version = "0.2.0"
 author = "Library Cinema contributors"
 description = "Turns the Steam library into a cinematic, streaming-style browser."
 

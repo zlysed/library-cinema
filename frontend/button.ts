@@ -25,7 +25,8 @@ export interface Host {
 }
 
 export class CinemaButton {
-	private button?: HTMLButtonElement;
+	private controls?: HTMLElement;
+	private toggle?: HTMLButtonElement;
 	private closeCinema?: () => void;
 	private openedAt = 0;
 
@@ -34,7 +35,7 @@ export class CinemaButton {
 	/** Safe to call repeatedly: Steam rebuilds its window from time to time. */
 	sync(doc: Document) {
 		if (this.closeCinema && Date.now() - this.openedAt > 2500 && !this.host.inLibrary()) this.close();
-		if (this.button?.isConnected && this.button.ownerDocument === doc) return;
+		if (this.controls?.isConnected && this.controls.ownerDocument === doc) return;
 		const row = findNavRow(doc);
 		if (!row) return;
 		this.close();
@@ -45,15 +46,32 @@ export class CinemaButton {
 		button.title = t.open;
 		button.setAttribute('aria-label', t.open);
 		button.innerHTML = logoSvg('lc-logo-button');
-		button.addEventListener('click', (event) => {
+		const toggle = doc.createElement('button');
+		toggle.type = 'button';
+		toggle.className = 'lc-switch';
+		toggle.setAttribute('role', 'switch');
+		toggle.setAttribute('aria-label', 'Library Cinema');
+		const controls = doc.createElement('div');
+		controls.className = 'lc-controls';
+		controls.append(button, toggle);
+		controls.addEventListener('click', (event) => {
 			event.stopPropagation();
+			if (event.target === controls) return;
 			if (this.closeCinema) this.close();
 			else this.open(row);
 		});
-		row.append(button);
+		row.append(controls);
 		// Any other tab in the row leaves the cinema.
-		row.addEventListener('click', (event) => !button.contains(event.target as Node) && this.close(), true);
-		this.button = button;
+		row.addEventListener('click', (event) => !controls.contains(event.target as Node) && this.close(), true);
+		this.controls = controls;
+		this.toggle = toggle;
+		this.show(false);
+	}
+
+	private show(on: boolean) {
+		this.controls?.classList.toggle('lc-on', on);
+		this.toggle?.setAttribute('aria-checked', String(on));
+		if (this.toggle) this.toggle.title = on ? t.close : t.open;
 	}
 
 	private open(row: HTMLElement) {
@@ -61,17 +79,17 @@ export class CinemaButton {
 		this.openedAt = Date.now();
 		const top = Math.ceil(row.getBoundingClientRect().bottom);
 		this.closeCinema = openCinema(row.ownerDocument, this.host.provider, top, () => this.close());
-		this.button?.classList.add('lc-on');
+		this.show(true);
 	}
 
 	close() {
 		this.closeCinema?.();
 		this.closeCinema = undefined;
-		this.button?.classList.remove('lc-on');
+		this.show(false);
 	}
 
 	destroy() {
 		this.close();
-		this.button?.remove();
+		this.controls?.remove();
 	}
 }

@@ -1,5 +1,6 @@
+import { isPlayable, readDownload } from './downloads';
 import { storeLanguage } from './i18n';
-import type { Game, Provider, StoreInfo } from './types';
+import type { Download, Game, Provider, StoreInfo } from './types';
 
 declare const backend: { getStoreInfo(appid: number, language: string): Promise<string> };
 
@@ -32,7 +33,7 @@ function toGame(app: any): Game {
 		appid: app.appid,
 		name: app.display_name ?? '',
 		images: attempt<string[]>(() => steam().appDetailsStore.GetHeaderImages(app, false), []).filter(Boolean).map(absolute),
-		installed: !!app.local_per_client_data?.installed,
+		installed: isPlayable(app.local_per_client_data),
 		minutes: app.minutes_playtime_forever ?? 0,
 		lastPlayed: app.rt_last_time_played ?? 0,
 		shortcut: app.app_type === APP_SHORTCUT,
@@ -109,9 +110,25 @@ export const steamProvider: Provider = {
 		}, null);
 	},
 
+	getDownloads() {
+		return attempt(() => {
+			const store = steam().downloadsStore;
+			const downloads = new Map<number, Download>();
+			// "0" is this computer; other entries belong to remote ones.
+			for (const item of store.m_DownloadItems.get('0') ?? []) {
+				const app = steam().appStore.GetAppOverviewByAppID(item.appid)?.local_per_client_data;
+				const download = readDownload(item.appid, app, item, store.LocalDownloadOverview);
+				if (download) downloads.set(item.appid, download);
+			}
+			return downloads;
+		}, new Map<number, Download>());
+	},
+	isInstalled: (game) => attempt(() => isPlayable(steam().appStore.GetAppOverviewByAppID(game.appid)?.local_per_client_data), game.installed),
+	showDownloads: () => openUrl('steam://open/downloads'),
+
 	play(game) {
 		const app = steam().appStore.GetAppOverviewByAppID(game.appid);
-		openUrl(game.installed || game.shortcut ? `steam://rungameid/${app?.GetGameID?.() ?? game.appid}` : `steam://install/${game.appid}`);
+		openUrl(game.shortcut || steamProvider.isInstalled(game) ? `steam://rungameid/${app?.GetGameID?.() ?? game.appid}` : `steam://install/${game.appid}`);
 	},
 	details: (game) => openUrl(`steam://nav/games/details/${game.appid}`),
 	trailersEnabled: trailerSetting.get,

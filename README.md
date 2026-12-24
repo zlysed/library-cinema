@@ -2,9 +2,9 @@
 
 # Library Cinema
 
-A [Millennium](https://github.com/SteamClientHomebrew/Millennium) plugin that turns your Steam library into a cinematic, streaming-style browser. A red **cinema ticket** appears next to your name at the top of Steam. Click it to open the cinema view, click it again to go back.
+A [Millennium](https://github.com/SteamClientHomebrew/Millennium) plugin that turns your Steam library into a cinematic, streaming-style browser. A red **cinema ticket** appears next to your name at the top of Steam, together with a matching **on/off switch**. Use either one to open the cinema view and to go back.
 
-![Clicking the ticket opens the cinema view; hovering a game shows its trailer and achievement progress](docs/demo.gif)
+![Clicking the ticket opens the cinema view; hovering a game shows its trailer and achievement progress; installing shows the download progress](docs/demo.gif)
 
 *Recorded with the built-in demo and sample games.*
 
@@ -15,6 +15,7 @@ A [Millennium](https://github.com/SteamClientHomebrew/Millennium) plugin that tu
 - **Hover effects:** the game grows, a shimmer runs across it and the background glows red
 - **Achievement progress on hover**, as a percentage with a progress bar
 - **Trailers on hover**, muted and streamed from the Steam store (can be turned off in the plugin settings)
+- **Download progress** on the game itself, with percentage, speed and remaining time
 - **Search** and a full list of all games, also with very large libraries
 - English and German
 
@@ -32,9 +33,10 @@ Requires Millennium 3.4 or newer.
 
 | Action | Result |
 | --- | --- |
-| Click the ticket | Open or close the cinema view |
+| Click the ticket or the switch | Open or close the cinema view |
 | Hover a game | Preview with trailer, playtime and buttons |
 | Click a game | Open its normal library page |
+| Click a download's progress | Open Steam's download page |
 | Escape | Clear the search, then close |
 
 ## Development

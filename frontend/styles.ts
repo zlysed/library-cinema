@@ -1,10 +1,19 @@
 export const css = `
+.lc-controls { -webkit-app-region: no-drag; app-region: no-drag; display: inline-flex; align-items: center; flex: none; align-self: center; gap: 7px; margin: 0 10px; }
+.lc-switch { -webkit-app-region: no-drag; app-region: no-drag; position: relative; flex: none; width: 34px; height: 18px; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
+  background: #0c0809; box-shadow: inset 0 0 0 1px #ffffff2e, inset 0 2px 5px #000; transition: background .3s, box-shadow .3s; }
+.lc-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(#b9adaf, #7f7274);
+  box-shadow: 0 1px 3px #000c; transition: transform .3s cubic-bezier(.2,.8,.2,1), background .3s; }
+.lc-switch:hover { box-shadow: inset 0 0 0 1px #ff3347a6, inset 0 2px 5px #000; }
+.lc-on .lc-switch { background: linear-gradient(90deg, #7d0a1c, #e3122b); box-shadow: inset 0 0 0 1px #ff5c6c80, 0 0 9px rgba(255,40,60,.6); }
+.lc-on .lc-switch::after { transform: translateX(16px); background: linear-gradient(#fff, #f3d5d9); }
+.lc-switch:focus-visible { outline: 2px solid #ff3347; outline-offset: 2px; }
 .lc-button { -webkit-app-region: no-drag; app-region: no-drag; position: relative; display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; margin: 0 10px; padding: 0; border: 0; flex: none; align-self: center; background: none; cursor: pointer; }
+  width: 30px; height: 30px; margin: 0; padding: 0; border: 0; flex: none; align-self: center; background: none; cursor: pointer; }
 .lc-button::before { content: ''; position: absolute; inset: 1px; border-radius: 8px; background: #000; filter: blur(4px); transition: background .3s, filter .3s; }
 .lc-button svg { position: relative; width: 25px; height: 25px; transition: transform .3s cubic-bezier(.2,.8,.2,1), filter .3s; }
-.lc-button:hover svg, .lc-button.lc-on svg { transform: scale(1.12); filter: drop-shadow(0 0 4px rgba(255,40,60,.85)); }
-.lc-button.lc-on::before { background: #2a0007; filter: blur(5px); }
+.lc-button:hover svg, .lc-on .lc-button svg { transform: scale(1.12); filter: drop-shadow(0 0 4px rgba(255,40,60,.85)); }
+.lc-on .lc-button::before { background: #2a0007; filter: blur(5px); }
 .lc-button:focus-visible { outline: 2px solid #ff3347; outline-offset: 1px; border-radius: 8px; }
 
 .lc-root { position: fixed; inset: var(--lc-top, 0) 0 0 0; z-index: 900; overflow: hidden; background: #0b0b0d; color: #f4f1f1;
@@ -44,6 +53,11 @@ export const css = `
 .lc-root .lc-primary { background: #e3122b; color: #fff; } .lc-root .lc-primary:hover { background: #ff3347; }
 .lc-root .lc-secondary { background: #ffffff2b; } .lc-root .lc-secondary:hover { background: #ffffff45; }
 
+.lc-root .lc-primary.lc-loading { background: linear-gradient(90deg, #e3122b var(--lc-done), #5a1420 var(--lc-done)); font-variant-numeric: tabular-nums; }
+.lc-root .lc-primary.lc-loading:hover { background: linear-gradient(90deg, #ff3347 var(--lc-done), #741c2a var(--lc-done)); }
+.lc-download-info:not(:empty) { margin: 0 0 10px; font-size: 13px; color: #f1e4e6; font-variant-numeric: tabular-nums; }
+.lc-panel .lc-download-info:not(:empty) { margin: -3px 0 8px; font-size: 10.5px; }
+
 .lc-row { position: relative; z-index: 1; margin-top: -138px; pointer-events: none; animation: lc-rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms + .15s); }
 .lc-row:first-child { margin-top: -28px; } .lc-row:hover, .lc-row:focus-within { z-index: 2; }
 .lc-row h2 { margin: 0 48px; font-size: 19px; font-weight: 700; position: relative; top: 28px; }
@@ -61,6 +75,11 @@ export const css = `
 .lc-art img, .lc-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lc-art video { opacity: 0; transition: opacity .4s; } .lc-art video.lc-live { opacity: 1; }
 .lc-art span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; font-size: 16px; font-weight: 700; text-align: center; }
+.lc-art .lc-download { position: absolute; z-index: 1; inset: auto 0 0; padding: 22px 9px 8px; text-align: left; background: linear-gradient(transparent, #000d); } .lc-art .lc-download[hidden] { display: none; }
+.lc-art .lc-download span { position: static; display: block; padding: 0; font-size: 12px; text-align: left; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+.lc-download i { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: #ffffff40; overflow: hidden; }
+.lc-download b { display: block; height: 100%; border-radius: 2px; background: #ff2a42; box-shadow: 0 0 8px #ff2a42; transition: width .9s linear; }
+.lc-download.lc-idle b { background: #b9adaf; box-shadow: none; }
 .lc-art::after { content: ''; position: absolute; inset: 0; transform: translateX(-110%); background: linear-gradient(105deg, transparent 32%, rgba(255,215,220,.42) 50%, transparent 68%); }
 .lc-card:hover .lc-art::after, .lc-card:focus-within .lc-art::after { transform: translateX(110%); transition: transform .85s ease .15s; }
 .lc-panel { position: absolute; top: 100%; left: 0; right: 0; padding: 9px 10px 10px; background: #1b1012; border-radius: 0 0 5px 5px; box-shadow: 0 14px 30px #000b, 0 0 0 1px #ff334740;

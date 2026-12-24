@@ -1,14 +1,17 @@
+import { downloadDetails } from './downloads';
 import { isGerman, t } from './i18n';
 import { logoSvg } from './logo';
 import { buildRows, searchGames } from './rows';
 import { css } from './styles';
 import { playTrailer } from './trailer';
-import type { Game, Provider, Row } from './types';
+import type { Download, Game, Provider, Row } from './types';
 
 const HOVER_DELAY = 750;
 const ACHIEVEMENT_POLL = 500;
 const ACHIEVEMENT_TRIES = 12;
 const GRID_CHUNK = 60;
+const DOWNLOAD_POLL = 1000;
+const SETTLE_POLLS = 15;
 
 export function ensureStyles(doc: Document) {
 	if (doc.getElementById('lc-styles')) return;
@@ -59,17 +62,50 @@ export function openCinema(doc: Document, provider: Provider, top: number, onClo
 		hovered = null;
 		root.classList.remove('lc-hot');
 	};
+	// Everything on screen that shows a game's download, so one timer can keep all of it current.
+	let downloads = provider.getDownloads();
+	const watchers = new Map<number, { node: HTMLElement; update: (download?: Download) => void }[]>();
+	const watch = (game: Game, node: HTMLElement, update: (download?: Download) => void) => {
+		const list = watchers.get(game.appid) ?? [];
+		watchers.set(game.appid, [...list, { node, update }]);
+		update(downloads.get(game.appid));
+	};
+	const downloadLabel = (download: Download) => `${t[download.state]} ${download.percent} %`;
+	// Steam may list a game as ready a little after its download has gone, so keep looking for a while.
+	const settling = new Map([...downloads.keys()].map((appid) => [appid, SETTLE_POLLS]));
+	const downloadTimer = win.setInterval(() => {
+		downloads = provider.getDownloads();
+		for (const appid of downloads.keys()) settling.set(appid, SETTLE_POLLS);
+		for (const [appid, polls] of settling) {
+			if (polls > 0) settling.set(appid, polls - 1);
+			else settling.delete(appid);
+			const list = (watchers.get(appid) ?? []).filter(({ node }) => node.isConnected);
+			watchers.set(appid, list);
+			for (const { update } of list) update(downloads.get(appid));
+		}
+	}, DOWNLOAD_POLL);
+
 	const showDetails = (game: Game) => {
 		onClose();
 		provider.details(game);
 	};
 	const actions = (game: Game) => {
 		const box = el('div', 'lc-actions');
-		box.append(
-			button('lc-primary', game.installed || game.shortcut ? `▶ ${t.play}` : t.install, () => provider.play(game)),
-			button('lc-secondary', t.details, () => showDetails(game)),
-		);
-		return box;
+		const primary = button('lc-primary', '', () => {
+			if (!downloads.has(game.appid)) return provider.play(game);
+			onClose();
+			provider.showDownloads();
+		});
+		box.append(primary, button('lc-secondary', t.details, () => showDetails(game)));
+		const info = el('div', 'lc-download-info');
+		watch(game, box, (download) => {
+			primary.classList.toggle('lc-loading', !!download);
+			primary.style.setProperty('--lc-done', `${download?.percent ?? 0}%`);
+			primary.title = download ? t.showDownloads : '';
+			primary.textContent = download ? downloadLabel(download) : game.shortcut || provider.isInstalled(game) ? `▶ ${t.play}` : t.install;
+			info.textContent = download ? downloadDetails(download, isGerman ? 'de' : 'en', t.timeLeft) : '';
+		});
+		return [info, box];
 	};
 	const playtime = (game: Game) =>
 		game.minutes ? `${(game.minutes / 60).toLocaleString(isGerman ? 'de' : 'en', { maximumFractionDigits: 1 })} ${t.hours}` : t.never;
@@ -137,7 +173,21 @@ export function openCinema(doc: Document, provider: Provider, top: number, onClo
 
 		const panel = el('div', 'lc-panel');
 		const achievements = el('div', 'lc-achievements');
-		panel.append(el('strong', '', game.name), el('small', '', playtime(game)), achievements, actions(game));
+		panel.append(el('strong', '', game.name), el('small', '', playtime(game)), achievements, ...actions(game));
+		const badge = el('div', 'lc-download');
+		const percent = el('span');
+		const track = el('i');
+		const done = el('b');
+		track.append(done);
+		badge.append(percent, track);
+		art.append(badge);
+		watch(game, badge, (download) => {
+			badge.hidden = !download;
+			if (!download) return;
+			badge.classList.toggle('lc-idle', download.state !== 'active');
+			percent.textContent = downloadLabel(download);
+			done.style.width = `${download.percent}%`;
+		});
 		card.append(art, panel);
 		card.addEventListener('mouseenter', () => enter(card, art, achievements, game));
 		card.addEventListener('mouseleave', leave);
@@ -174,7 +224,7 @@ export function openCinema(doc: Document, provider: Provider, top: number, onClo
 			? `${t.lastPlayed}: ${new Date(game.lastPlayed * 1000).toLocaleDateString(isGerman ? 'de' : 'en')} · ${playtime(game)}`
 			: playtime(game);
 		const description = el('p');
-		text.append(title, el('p', 'lc-meta', played), description, actions(game));
+		text.append(title, el('p', 'lc-meta', played), description, ...actions(game));
 		hero.append(art);
 		const wrap = el('div', 'lc-top');
 		wrap.append(hero, text);
@@ -270,6 +320,7 @@ export function openCinema(doc: Document, provider: Provider, top: number, onClo
 
 	return () => {
 		life.abort();
+		win.clearInterval(downloadTimer);
 		leave();
 		root.classList.remove('lc-show');
 		win.setTimeout(() => root.remove(), 350);
