@@ -4,6 +4,10 @@
 
 A [Millennium](https://github.com/SteamClientHomebrew/Millennium) plugin that turns your Steam library into a cinematic, streaming-style browser. A red **cinema ticket** appears next to your name at the top of Steam. Click it to open the cinema view, click it again to go back.
 
+![Clicking the ticket opens the cinema view; hovering a game shows its trailer and achievement progress](docs/demo.gif)
+
+*Recorded with the built-in demo and sample games.*
+
 ## Features
 
 - **Big banner** with the artwork, logo and description of the game you played last

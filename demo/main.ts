@@ -26,7 +26,7 @@ const log: string[] = ((window as any).demoLog = []);
 const provider: Provider = {
 	getLibrary: () => ({ all: [...games], favorites: games.slice(4, 8), collections: [{ id: 'uc-1', title: 'Sci-Fi', games: games.slice(8, 19) }] }),
 	getHero: async (g) => ({ hero: cdn(g.appid, 'library_hero.jpg'), logos: [cdn(g.appid, 'logo.png')] }),
-	getStoreInfo: async (g) => ({ description: `Sample description for ${g.name}. Steam supplies the real one.`, trailer: trailers[g.appid] }),
+	getStoreInfo: async (g) => ({ description: "The banner shows the game you played last, with its artwork, logo and store description.", trailer: trailers[g.appid] }),
 	// Portal 2 arrives late, like progress Steam still has to load. The Witcher 3 has none.
 	getAchievements: (g) => {
 		if (g.appid === 620 && Date.now() - (late ||= Date.now()) < 1200) return null;
