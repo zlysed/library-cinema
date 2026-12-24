@@ -1,0 +1,18 @@
+[plugin]
+id = "library-cinema"
+name = "Library Cinema"
+version = "0.1.0"
+author = "Library Cinema contributors"
+description = "Turns the Steam library into a cinematic, streaming-style browser."
+
+["resources/**/*"]
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+output_path = "dist/library-cinema.star"
